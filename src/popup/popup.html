@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>AskThisPage</title>
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="./popup.css">
+  </head>
+  <body>
+    <div id="app" class="popup">
+      <header class="popup-header">
+        <div class="brand">
+          <img class="brand-logo" src="../../icons/icon48.png" width="34" height="34" alt="">
+          <div class="brand-text">
+            <h1 class="brand-name" data-i18n="appName">AskThisPage</h1>
+            <p class="brand-tagline" data-i18n="tagline"></p>
+          </div>
+        </div>
+      </header>
+
+      <main class="popup-body">
+        <section class="page-card" aria-labelledby="pageLabel">
+          <div class="page-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4"/><path d="M12 2.5c2.6 2.6 4 5.9 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-5.9-4-9.5s1.4-6.9 4-9.5Z"/></svg>
+          </div>
+          <div class="page-info">
+            <div id="pageLabel" class="page-label" data-i18n="popupPageLabel">Текущая страница</div>
+            <div id="pageTitle" class="page-title">…</div>
+            <div id="pageMeta" class="page-meta"></div>
+          </div>
+        </section>
+
+        <button id="providerRow" class="provider-row" type="button">
+          <span id="providerDot" class="status-dot"></span>
+          <span id="providerText" class="provider-text"></span>
+          <svg class="provider-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+
+        <button id="askBtn" class="ask-cta" type="button">
+          <span class="ask-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>
+          </span>
+          <span class="ask-cta-text">
+            <span class="ask-cta-title" data-i18n="popupAskTitle">Спросить об этой странице</span>
+            <span class="ask-cta-subtitle" data-i18n="popupAskSubtitle">Ответ придёт в боковую панель</span>
+          </span>
+          <svg class="ask-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+
+        <div id="quickGrid" class="quick-grid" role="group"></div>
+
+        <p class="chat-hint" data-i18n="popupChatHint"></p>
+
+        <div class="footer-actions">
+          <button id="openChatBtn" class="btn btn-secondary btn-block" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5 8.8 8.8 0 0 1-3.8-.9L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12Z"/></svg>
+            <span data-i18n="popupOpenChat">Открыть чат</span>
+          </button>
+          <button id="settingsBtn" class="btn btn-ghost btn-block" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span data-i18n="popupOpenSettings">Настройки ИИ</span>
+          </button>
+        </div>
+
+        <p id="shortcutHint" class="shortcut-hint" hidden></p>
+      </main>
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>
