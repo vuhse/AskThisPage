@@ -116,6 +116,16 @@ tests/python/               pytest-тесты (test_*.py)
 - Ключи API никогда не коммитятся и не попадают в экспорт настроек.
 - Проверки должны проходить перед слиянием: `python scripts/run_checks.py` и, при наличии браузера, `python scripts/run_browser_checks.py`.
 
+## CI (GitHub Actions)
+
+Workflow `.github/workflows/ci.yml` запускается при push в `main`/`develop`, на pull request и вручную (`workflow_dispatch`):
+
+- **python** — `pytest`, сборка ZIP через `scripts/package_extension.py` и выгрузка архива как artifact `askthispage-extension`;
+- **javascript** — `node --test tests/js/*.test.mjs` на Node 20, 22 и 24;
+- **browser** — установка Chrome через `browser-actions/setup-chrome`, `python scripts/run_checks.py` и headless-смоук `scripts/run_browser_checks.py --require-browser` с `BROWSER`, указывающим на установленный Chrome.
+
+Секреты в workflow не используются, разрешения ограничены `contents: read`.
+
 ## Git-процесс
 
 - Разработка ведётся в отдельных ветках `feat/...`, `fix/...`, `ci/...`.
