@@ -84,7 +84,13 @@ def test_generate_reproduces_small_icons_and_svg(tmp_path: Path) -> None:
     written = generate_icons.generate(tmp_path, (16, 32))
     assert [path.name for path in written] == ["icon16.png", "icon32.png", "icon.svg"]
     for name in ("icon16.png", "icon32.png"):
-        assert (tmp_path / name).read_bytes() == (ROOT / "icons" / name).read_bytes()
+        generated = parse_png((tmp_path / name).read_bytes())
+        committed = parse_png((ROOT / "icons" / name).read_bytes())
+        # Compressed IDAT bytes can differ between zlib builds on different platforms;
+        # the rendered RGBA pixels must match exactly.
+        assert generated["width"] == committed["width"]
+        assert generated["height"] == committed["height"]
+        assert generated["raw"] == committed["raw"]
     assert (tmp_path / "icon.svg").read_text(encoding="utf-8") == generate_icons.SVG_TEMPLATE
 
 
