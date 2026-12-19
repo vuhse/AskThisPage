@@ -62,7 +62,9 @@ def test_run_step_reports_start_failures(monkeypatch) -> None:
     assert run_checks.run_step("Broken step", ["does-not-exist"]) is False
 
 
-def test_browser_harness_lists_expected_pages_and_arguments(tmp_path: Path) -> None:
+def test_browser_harness_lists_expected_pages_and_arguments(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     assert set(run_browser_checks.PAGE_CHECKS) == {
         "src/options/options.html",
         "src/popup/popup.html",
@@ -75,6 +77,11 @@ def test_browser_harness_lists_expected_pages_and_arguments(tmp_path: Path) -> N
     assert f"--user-data-dir={profile}" in args
     assert f"--load-extension={ROOT}" in args
     assert f"--disable-extensions-except={ROOT}" in args
+
+    monkeypatch.setattr(run_browser_checks.sys, "platform", "linux")
+    linux_args = run_browser_checks.browser_args("browser.exe", profile)
+    assert "--no-sandbox" in linux_args
+    assert "--disable-dev-shm-usage" in linux_args
 
 
 def test_browser_harness_missing_browser_skips_or_fails(monkeypatch, capsys) -> None:
@@ -139,6 +146,44 @@ def test_browser_harness_reports_discovery_and_render_failures(monkeypatch, caps
         lambda browser, extension_id, relative_path, timeout: render_map[relative_path],
     )
     assert run_browser_checks.run_checks("browser", 1.0) is True
+    assert "All 3 browser checks passed." in capsys.readouterr().out
+
+
+def test_browser_harness_retries_flaky_page_render(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(run_browser_checks, "find_browser", lambda explicit=None: "browser")
+    monkeypatch.setattr(
+        run_browser_checks,
+        "discover_extension_id",
+        lambda browser, timeout: ("abcdefghijklmnopabcdefghijklmnop", ""),
+    )
+    calls: dict[str, int] = {}
+    good_dom = {
+        "src/options/options.html": (
+            '<html lang="ru"><title>Настройки AskThisPage</title>'
+            '<input id="apiKeyInput"><input id="confirmActions"><button id="saveBtn">'
+        ),
+        "src/popup/popup.html": (
+            '<html lang="ru"><title>AskThisPage</title><div id="app">'
+            '<button id="askBtn"></button><button class="quick-btn" data-mode="where"></button>'
+            '<button class="quick-btn" data-mode="translate"></button></div>'
+        ),
+        "src/panel/panel.html": (
+            '<html lang="ru"><title>AskThisPage</title><div id="app">'
+            '<div id="messages"></div><textarea id="promptInput"></textarea>'
+            '<button class="quick-card" data-mode="where"></button>'
+            '<button class="quick-card" data-mode="translate"></button></div>'
+        ),
+    }
+
+    def flaky_render(browser: str, extension_id: str, relative_path: str, timeout: float) -> str:
+        calls[relative_path] = calls.get(relative_path, 0) + 1
+        if relative_path == "src/popup/popup.html" and calls[relative_path] == 1:
+            return '<html lang="ru"><title>AskThisPage</title><div id="app"></div>'
+        return good_dom[relative_path]
+
+    monkeypatch.setattr(run_browser_checks, "render_page", flaky_render)
+    assert run_browser_checks.run_checks("browser", 1.0) is True
+    assert calls["src/popup/popup.html"] == 2
     assert "All 3 browser checks passed." in capsys.readouterr().out
 
 
