@@ -20,6 +20,8 @@ export const RUNTIME_MESSAGES = Object.freeze({
   contentPing: 'atp:content:ping',
   contentGetContext: 'atp:content:getContext',
   contentFind: 'atp:content:find',
+  contentFindStep: 'atp:content:findStep',
+  contentFindClear: 'atp:content:findClear',
   contentAction: 'atp:content:action',
 });
 
