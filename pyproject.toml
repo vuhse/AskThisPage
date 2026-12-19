@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-ra"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+norecursedirs = [".venv", ".git", "node_modules", "dist", "icons", "src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", ".git", "node_modules", "dist"]
