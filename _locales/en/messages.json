@@ -1,0 +1,34 @@
+{
+  "extName": {
+    "message": "AskThisPage — AI page assistant",
+    "description": "Extension name shown in the browser and store."
+  },
+  "extDescription": {
+    "message": "Ask AI where you are, what to do on a page, or translate it. The assistant can read the page and use its search bar and controls.",
+    "description": "Short extension description."
+  },
+  "actionTitle": {
+    "message": "AskThisPage — ask about this page"
+  },
+  "commandOpenPanel": {
+    "message": "Open AskThisPage chat"
+  },
+  "commandTranslateSelection": {
+    "message": "Translate selected text with AskThisPage"
+  },
+  "omniboxDefault": {
+    "message": "Ask AskThisPage about the current page…"
+  },
+  "omniboxSuggestion": {
+    "message": "Ask AskThisPage: %s"
+  },
+  "contextMenuAskSelection": {
+    "message": "Ask AI about selected text"
+  },
+  "contextMenuTranslateSelection": {
+    "message": "Translate selected text"
+  },
+  "contextMenuAskPage": {
+    "message": "Ask AI about this page"
+  }
+}
