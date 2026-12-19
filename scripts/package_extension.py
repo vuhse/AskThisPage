@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build a clean, reproducible ZIP archive of the runtime extension files.
 
-Only files needed by Chromium are included: manifest.json, icons/, _locales/,
-src/ and LICENSE. Tests, docs, scripts, project metadata and development
-artifacts are excluded.
+Only files needed by Chromium are included: manifest.json, icons/, _locales/
+and src/. Tests, docs, scripts, project metadata and development artifacts are
+excluded.
 
 Usage:
     python scripts/package_extension.py
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT_DIR = ROOT / "dist"
-RUNTIME_ROOTS = ("manifest.json", "icons", "_locales", "src", "LICENSE")
+RUNTIME_ROOTS = ("manifest.json", "icons", "_locales", "src")
 FORBIDDEN_PARTS = {
     ".git",
     ".venv",

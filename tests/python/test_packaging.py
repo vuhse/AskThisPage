@@ -20,7 +20,6 @@ def test_collect_files_contains_only_runtime_assets() -> None:
     files = [path.as_posix() for path in package_extension.collect_files()]
     assert files == sorted(files)
     assert "manifest.json" in files
-    assert "LICENSE" in files
     assert "icons/icon16.png" in files
     assert "icons/icon128.png" in files
     assert "icons/icon.svg" in files

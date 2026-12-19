@@ -68,6 +68,6 @@
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — тесты, проверки, генерация иконок и структура проекта.
 - [docs/PRIVACY.md](docs/PRIVACY.md) — обработка данных и разрешения расширения.
 
-## Лицензия
+## Примечание
 
-Проект распространяется по лицензии MIT — см. [LICENSE](LICENSE). AskThisPage не связан с Google, OpenAI, Anthropic или DeepSeek.
+AskThisPage не связан с Google, OpenAI, Anthropic или DeepSeek; названия провайдеров используются только для обозначения совместимых API.

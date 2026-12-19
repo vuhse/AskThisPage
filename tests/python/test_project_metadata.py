@@ -118,7 +118,6 @@ def test_extension_html_pages_have_no_inline_scripts_or_handlers() -> None:
 def test_required_project_files_exist() -> None:
     for relative in (
         "README.md",
-        "LICENSE",
         "package.json",
         "pyproject.toml",
         "requirements-dev.txt",
