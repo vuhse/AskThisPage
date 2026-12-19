@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>AskThisPage — Settings</title>
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="./options.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img class="brand-logo" src="../../icons/icon48.png" width="38" height="38" alt="">
+          <div class="brand-text">
+            <div class="brand-name" data-i18n="appName">AskThisPage</div>
+            <div class="brand-tagline" data-i18n="tagline"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="saveState" class="save-state" hidden></span>
+          <button id="saveBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            <span data-i18n="save">Сохранить настройки</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="options-main">
+      <div class="hero">
+        <h1 class="hero-title" data-i18n="optionsTitle">Настройки AskThisPage</h1>
+        <p class="hero-subtitle" data-i18n="optionsSubtitle"></p>
+      </div>
+
+      <section class="settings-card" aria-labelledby="providerSectionTitle">
+        <div class="section-head">
+          <div class="section-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>
+          </div>
+          <div>
+            <h2 id="providerSectionTitle" class="section-title" data-i18n="sectionProvider">ИИ-провайдер</h2>
+            <p class="section-desc" data-i18n="sectionProviderDesc"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span data-i18n="activeProvider">Активный провайдер</span>
+          </div>
+          <div id="providerCards" class="provider-cards" role="radiogroup" aria-labelledby="providerSectionTitle"></div>
+        </div>
+
+        <div class="provider-fields">
+          <div class="field">
+            <div class="field-label">
+              <label for="apiKeyInput" data-i18n="apiKey">API-ключ</label>
+              <span class="field-label-meta">
+                <span id="apiKeyBadge" class="badge"></span>
+                <span id="keyStoredBadge" class="badge badge-success" data-i18n="keyStoredBadge" hidden></span>
+              </span>
+            </div>
+            <div class="input-group">
+              <input id="apiKeyInput" class="input" type="password" autocomplete="off" spellcheck="false" data-i18n-placeholder="apiKeyPlaceholder">
+              <button id="apiKeyToggle" class="btn btn-secondary btn-sm" type="button"></button>
+            </div>
+            <p id="apiKeyHint" class="field-hint"></p>
+            <p id="apiKeyError" class="field-error" hidden></p>
+          </div>
+
+          <div class="fields-row">
+            <div class="field">
+              <label class="field-label" for="modelInput" data-i18n="model">Модель</label>
+              <input id="modelInput" class="input" type="text" list="modelList" autocomplete="off" spellcheck="false" data-i18n-placeholder="modelPlaceholder">
+              <datalist id="modelList"></datalist>
+              <p class="field-hint" data-i18n="modelHint"></p>
+              <p id="modelError" class="field-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="baseUrlInput" data-i18n="baseUrl">Базовый URL API</label>
+                <span id="baseUrlBadge" class="badge"></span>
+              </div>
+              <input id="baseUrlInput" class="input" type="url" inputmode="url" autocomplete="off" spellcheck="false" data-i18n-placeholder="baseUrlPlaceholder">
+              <p class="field-hint" data-i18n="baseUrlHint"></p>
+              <p id="baseUrlError" class="field-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="provider-links">
+            <a id="keyLink" class="link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="getApiKey" hidden></a>
+            <a id="docsLink" class="link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="providerDocs" hidden></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card" aria-labelledby="behaviorSectionTitle">
+        <div class="section-head">
+          <div class="section-icon section-icon-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h2 id="behaviorSectionTitle" class="section-title" data-i18n="sectionBehavior">Поведение помощника</h2>
+            <p class="section-desc" data-i18n="sectionBehaviorDesc"></p>
+          </div>
+        </div>
+
+        <div class="setting-row setting-row-toggle">
+          <div class="setting-row-text">
+            <div class="setting-title" data-i18n="confirmActions">Спрашивать подтверждение перед действиями</div>
+            <p class="field-hint" data-i18n="confirmActionsHint"></p>
+          </div>
+          <label class="toggle">
+            <input id="confirmActions" type="checkbox" checked>
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="behavior-grid">
+          <div class="field">
+            <label class="field-label" for="answerLanguage" data-i18n="answerLanguage">Язык ответов</label>
+            <select id="answerLanguage" class="select">
+              <option value="auto" data-i18n="answerLanguageAuto">Как в вопросе</option>
+              <option value="ru" data-i18n="answerLanguageRu">Русский</option>
+              <option value="en" data-i18n="answerLanguageEn">English</option>
+            </select>
+            <p class="field-hint" data-i18n="answerLanguageHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="maxSteps" data-i18n="maxSteps">Максимум шагов ИИ за один вопрос</label>
+              <output id="maxStepsValue" class="range-value" for="maxSteps">8</output>
+            </div>
+            <input id="maxSteps" class="range" type="range" min="1" max="16" step="1" value="8">
+            <p class="field-hint" data-i18n="maxStepsHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="maxContextChars" data-i18n="maxContextChars">Размер текста страницы</label>
+              <output id="maxContextCharsValue" class="range-value" for="maxContextChars">14000</output>
+            </div>
+            <input id="maxContextChars" class="range" type="range" min="2000" max="40000" step="1000" value="14000">
+            <p class="field-hint" data-i18n="maxContextCharsHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="historyLimit" data-i18n="historyLimit">Сообщений истории в запросе</label>
+              <output id="historyLimitValue" class="range-value" for="historyLimit">12</output>
+            </div>
+            <input id="historyLimit" class="range" type="range" min="2" max="30" step="1" value="12">
+            <p class="field-hint" data-i18n="historyLimitHint"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="settings-card" aria-labelledby="interfaceSectionTitle">
+          <div class="section-head">
+            <div class="section-icon section-icon-info" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 3a9 9 0 0 1 0 18c2.5-2.4 3.8-5.4 3.8-9S14.5 5.4 12 3Z"/><path d="M3 12h18"/></svg>
+            </div>
+            <div>
+              <h2 id="interfaceSectionTitle" class="section-title" data-i18n="sectionInterface">Интерфейс</h2>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="localeSelect" data-i18n="interfaceLanguage">Язык интерфейса</label>
+            <select id="localeSelect" class="select">
+              <option value="auto" data-i18n="localeAuto">Как в браузере</option>
+              <option value="ru" data-i18n="localeRu">Русский</option>
+              <option value="en" data-i18n="localeEn">English</option>
+            </select>
+            <p class="field-hint" data-i18n="interfaceLanguageHint"></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="themeSelect" data-i18n="theme">Тема</label>
+            <select id="themeSelect" class="select">
+              <option value="system" data-i18n="themeSystem">Системная</option>
+              <option value="light" data-i18n="themeLight">Светлая</option>
+              <option value="dark" data-i18n="themeDark">Тёмная</option>
+            </select>
+            <p class="field-hint" data-i18n="themeHint"></p>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="shortcutSectionTitle">
+          <div class="section-head">
+            <div class="section-icon section-icon-warning" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+            </div>
+            <div>
+              <h2 id="shortcutSectionTitle" class="section-title" data-i18n="shortcut">Быстрый вызов</h2>
+            </div>
+          </div>
+          <p class="shortcut-text" data-i18n="shortcutsHint"></p>
+        </section>
+      </div>
+
+      <section class="settings-card" aria-labelledby="connectionSectionTitle">
+        <div class="section-head">
+          <div class="section-icon section-icon-info" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 21v-5h5"/></svg>
+          </div>
+          <div>
+            <h2 id="connectionSectionTitle" class="section-title" data-i18n="sectionConnection">Проверка подключения</h2>
+          </div>
+        </div>
+        <div class="test-row">
+          <button id="testConnectionBtn" class="btn btn-secondary" type="button">
+            <span id="testSpinner" class="spinner" hidden aria-hidden="true"></span>
+            <span id="testBtnLabel" data-i18n="testConnection">Проверить подключение</span>
+          </button>
+          <p class="field-hint" data-i18n="testConnectionHint"></p>
+        </div>
+        <div id="testResult" class="test-result" role="status" hidden></div>
+      </section>
+
+      <section class="settings-card" aria-labelledby="dataSectionTitle">
+        <div class="section-head">
+          <div class="section-icon section-icon-warning" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          </div>
+          <div>
+            <h2 id="dataSectionTitle" class="section-title" data-i18n="sectionData">Данные и резервная копия</h2>
+          </div>
+        </div>
+        <div class="data-actions">
+          <div class="data-action">
+            <button id="exportBtn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+              <span data-i18n="exportSettings">Экспортировать настройки</span>
+            </button>
+            <p class="field-hint" data-i18n="exportSettingsHint"></p>
+          </div>
+          <div class="data-action">
+            <button id="importBtn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 19h16"/></svg>
+              <span data-i18n="importSettings">Импортировать настройки</span>
+            </button>
+            <p class="field-hint" data-i18n="importSettingsHint"></p>
+          </div>
+          <div class="data-action">
+            <button id="resetBtn" class="btn btn-danger" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <span data-i18n="resetSettings">Сбросить всё</span>
+            </button>
+            <p class="field-hint" data-i18n="resetSettingsHint"></p>
+          </div>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </section>
+
+      <footer class="page-footer">
+        <span id="versionText" class="version-text"></span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <span data-i18n="shortcutsHint"></span>
+      </footer>
+    </main>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>
