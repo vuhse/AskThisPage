@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>AskThisPage</title>
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="./panel.css">
+  </head>
+  <body>
+    <div id="app" class="panel">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-logo" src="../../icons/icon48.png" width="32" height="32" alt="">
+          <div class="brand-text">
+            <h1 class="brand-name" data-i18n="panelTitle">AskThisPage</h1>
+            <button id="providerBadge" class="provider-badge" type="button">
+              <span id="providerDot" class="status-dot"></span>
+              <span id="providerBadgeText" class="provider-badge-text"></span>
+            </button>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="newChatBtn" class="btn btn-icon" type="button" data-i18n-title="newChatTitle" data-i18n-aria-label="newChatTitle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="settingsBtn" class="btn btn-icon" type="button" data-i18n-title="settings" data-i18n-aria-label="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="page-context" aria-labelledby="pageContextHeading">
+        <h2 id="pageContextHeading" class="visually-hidden" data-i18n="pageContextLabel">Текущая страница</h2>
+        <div class="page-card">
+          <div class="page-card-row">
+            <span id="pageDot" class="status-dot"></span>
+            <div class="page-info">
+              <div id="pageTitle" class="page-title" data-i18n="readingPage">Читаю страницу…</div>
+              <div id="pageMeta" class="page-meta"></div>
+            </div>
+            <button id="refreshPageBtn" class="btn btn-icon btn-icon-sm" type="button" data-i18n-title="refreshPage" data-i18n-aria-label="refreshPage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+          <p id="restrictedHint" class="page-hint" data-i18n="restrictedPageHint" hidden></p>
+          <div id="selectionChip" class="selection-chip" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+            <span id="selectionText" class="selection-text"></span>
+          </div>
+          <div class="find-bar">
+            <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="findInput" class="find-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="findPlaceholder" data-i18n-aria-label="findLabel">
+            <span id="findCount" class="find-count" aria-live="polite"></span>
+            <button id="findPrevBtn" class="find-btn" type="button" disabled data-i18n-title="findPrev" data-i18n-aria-label="findPrev">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button id="findNextBtn" class="find-btn" type="button" disabled data-i18n-title="findNext" data-i18n-aria-label="findNext">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main id="messages" class="messages" aria-live="polite">
+        <section id="welcome" class="welcome">
+          <div class="welcome-orb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/><path d="M5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.4L5 16Z"/></svg>
+          </div>
+          <h2 class="welcome-title" data-i18n="welcomeTitle">Что разобрать на этой странице?</h2>
+          <p class="welcome-subtitle" data-i18n="welcomeSubtitle"></p>
+          <div id="quickActions" class="quick-grid" role="group"></div>
+        </section>
+        <div id="messageList" class="message-list"></div>
+      </main>
+
+      <footer class="composer-wrap">
+        <form id="composer" class="composer">
+          <div class="composer-box">
+            <textarea id="promptInput" class="composer-input" rows="1" maxlength="8000" data-i18n-placeholder="askPlaceholder" data-i18n-aria-label="askPlaceholder"></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" data-i18n-title="send" data-i18n-aria-label="send">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+            <button id="stopBtn" class="send-btn stop-btn" type="button" hidden data-i18n-title="stop" data-i18n-aria-label="stop">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+            </button>
+          </div>
+          <div class="composer-foot">
+            <span id="composerHint" class="composer-hint" data-i18n="composerHint"></span>
+          </div>
+        </form>
+      </footer>
+    </div>
+
+    <div id="confirmOverlay" class="confirm-overlay" hidden>
+      <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmHint">
+        <div class="confirm-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        </div>
+        <h2 id="confirmTitle" class="confirm-title" data-i18n="confirmTitle">Подтвердить действие?</h2>
+        <p id="confirmHint" class="confirm-hint" data-i18n="confirmHint"></p>
+        <div id="confirmSummary" class="confirm-summary"></div>
+        <dl id="confirmDetails" class="confirm-details"></dl>
+        <div id="confirmReasonRow" class="confirm-reason" hidden>
+          <dt data-i18n="confirmReason">Зачем</dt>
+          <dd id="confirmReason"></dd>
+        </div>
+        <div class="confirm-actions">
+          <button id="confirmDenyBtn" class="btn btn-secondary" type="button" data-i18n="confirmDeny">Отклонить</button>
+          <button id="confirmApproveBtn" class="btn btn-primary" type="button" data-i18n="confirmApprove">Разрешить</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="./panel.js"></script>
+  </body>
+</html>

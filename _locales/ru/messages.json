@@ -1,0 +1,34 @@
+{
+  "extName": {
+    "message": "AskThisPage — ИИ-помощник по странице",
+    "description": "Extension name shown in the browser and store."
+  },
+  "extDescription": {
+    "message": "Спросите ИИ, где вы находитесь, что делать на странице или переведите её. Помощник читает страницу и умеет пользоваться поиском и элементами сайта.",
+    "description": "Short extension description."
+  },
+  "actionTitle": {
+    "message": "AskThisPage — спросить об этой странице"
+  },
+  "commandOpenPanel": {
+    "message": "Открыть чат AskThisPage"
+  },
+  "commandTranslateSelection": {
+    "message": "Перевести выделенный текст через AskThisPage"
+  },
+  "omniboxDefault": {
+    "message": "Спросите AskThisPage о текущей странице…"
+  },
+  "omniboxSuggestion": {
+    "message": "Спросить AskThisPage: %s"
+  },
+  "contextMenuAskSelection": {
+    "message": "Спросить ИИ о выделенном тексте"
+  },
+  "contextMenuTranslateSelection": {
+    "message": "Перевести выделенный текст"
+  },
+  "contextMenuAskPage": {
+    "message": "Спросить ИИ об этой странице"
+  }
+}

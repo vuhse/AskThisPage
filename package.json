@@ -1,0 +1,17 @@
+{
+  "name": "askthispage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AskThisPage — Chromium MV3 AI assistant that reads the active page and helps use it.",
+  "scripts": {
+    "test": "node --test tests/js/*.test.mjs",
+    "test:js": "node --test tests/js/*.test.mjs",
+    "check": "python scripts/run_checks.py",
+    "check:browser": "python scripts/run_browser_checks.py",
+    "package": "python scripts/package_extension.py"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

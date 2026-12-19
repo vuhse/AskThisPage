@@ -1,0 +1,40 @@
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node tooling (no runtime dependencies, but keep caches out of git)
+node_modules/
+npm-debug.log*
+
+# Build artifacts
+dist/
+*.zip
+*.crx
+*.pem
+
+# Test and browser artifacts
+test-results/
+.playwright/
+coverage/
+.coverage
+htmlcov/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Local secrets and provider keys
+.env
+.env.*
+!.env.example
+*.key
+secrets.json
