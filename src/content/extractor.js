@@ -13,6 +13,8 @@
 
   const HIGHLIGHT_STYLE_ID = 'atp-find-highlight-style';
   const HIGHLIGHT_NAME = 'atp-find';
+  const HIGHLIGHT_ACTIVE_NAME = 'atp-find-active';
+  let findState = null;
   const ALLOWED_SECTIONS = new Set(['summary', 'full', 'forms', 'links', 'selection']);
   const MAX_EXTRACTED_TEXT = 150000;
   const SEARCH_FORM_ACTION_RE = /(?:^|[/.?&=_-])(search|find|query|results?)(?:$|[/.?&=_-])/;
@@ -389,7 +391,9 @@
     try {
       const style = document.createElement('style');
       style.id = HIGHLIGHT_STYLE_ID;
-      style.textContent = `::highlight(${HIGHLIGHT_NAME}) { background-color: rgba(250, 204, 21, 0.55); color: inherit; }`;
+      style.textContent =
+        `::highlight(${HIGHLIGHT_NAME}) { background-color: rgba(250, 204, 21, 0.55); color: inherit; }\n` +
+        `::highlight(${HIGHLIGHT_ACTIVE_NAME}) { background-color: rgba(249, 115, 22, 0.85); color: #fff; }`;
       (document.head || document.documentElement).appendChild(style);
     } catch {
       // A strict page CSP may block the style element; scrolling still works.
@@ -397,8 +401,10 @@
   }
 
   function clearHighlights() {
+    findState = null;
     try {
       global.CSS?.highlights?.delete(HIGHLIGHT_NAME);
+      global.CSS?.highlights?.delete(HIGHLIGHT_ACTIVE_NAME);
     } catch {
       // Custom Highlight API is optional.
     }
@@ -410,12 +416,52 @@
     const HighlightCtor = global.Highlight;
     if (!global.CSS?.highlights || typeof HighlightCtor !== 'function') return false;
     try {
-      clearHighlights();
+      global.CSS.highlights.delete(HIGHLIGHT_NAME);
+      global.CSS.highlights.delete(HIGHLIGHT_ACTIVE_NAME);
       global.CSS.highlights.set(HIGHLIGHT_NAME, new HighlightCtor(...ranges.slice(0, 100)));
       return true;
     } catch {
       return false;
     }
+  }
+
+  function applyActiveHighlight(range) {
+    if (!range) return;
+    const HighlightCtor = global.Highlight;
+    if (!global.CSS?.highlights || typeof HighlightCtor !== 'function') return;
+    try {
+      global.CSS.highlights.set(HIGHLIGHT_ACTIVE_NAME, new HighlightCtor(range));
+    } catch {
+      // Active-match highlighting is a progressive enhancement.
+    }
+  }
+
+  function scrollRangeIntoView(range) {
+    const target = range?.startContainer?.parentElement;
+    if (!target || typeof target.scrollIntoView !== 'function') return false;
+    try {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    } catch {
+      target.scrollIntoView();
+    }
+    return true;
+  }
+
+  /**
+   * Move to the next/previous match of the last findOnPage search and scroll
+   * to it. Returns the zero-based active match index.
+   */
+  function stepFindOnPage(direction = 1) {
+    if (!findState || !findState.ranges.length) {
+      return { ok: false, error: { code: 'NO_ACTIVE_FIND', message: 'No active find results on this page.' } };
+    }
+    const total = findState.ranges.length;
+    const delta = Number(direction) < 0 ? -1 : 1;
+    findState.index = (findState.index + delta + total) % total;
+    const range = findState.ranges[findState.index];
+    if (findState.highlight) applyActiveHighlight(range);
+    const scrolled = scrollRangeIntoView(range);
+    return { ok: true, index: findState.index, total, scrolled };
   }
 
   /**
@@ -498,19 +544,11 @@
     let highlighted = false;
     let scrolled = false;
     if (ranges.length) {
-      const firstRange = ranges[0];
-      const target = firstRange.startContainer.parentElement;
       if (highlight) highlighted = applyHighlight(ranges);
-      if (target && typeof target.scrollIntoView === 'function') {
-        try {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-          scrolled = true;
-        } catch {
-          target.scrollIntoView();
-          scrolled = true;
-        }
-      }
+      scrolled = scrollRangeIntoView(ranges[0]);
+      if (highlight) applyActiveHighlight(ranges[0]);
     }
+    findState = ranges.length ? { ranges, index: 0, highlight } : null;
 
     return {
       ok: true,
@@ -526,6 +564,7 @@
   ATP.extractor = {
     collectPageContext,
     findOnPage,
+    stepFindOnPage,
     clearHighlights,
     getPageMeta,
     extractHeadings,

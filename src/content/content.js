@@ -25,6 +25,12 @@
       case `${PREFIX}find`:
         if (!canRead) throw Object.assign(new Error('Page reader is not loaded.'), { code: 'READER_UNAVAILABLE' });
         return ATP.extractor.findOnPage(message.query, message.options || {});
+      case `${PREFIX}findStep`:
+        if (!canRead) throw Object.assign(new Error('Page reader is not loaded.'), { code: 'READER_UNAVAILABLE' });
+        return ATP.extractor.stepFindOnPage(message.direction);
+      case `${PREFIX}findClear`:
+        if (canRead) ATP.extractor.clearHighlights();
+        return { ok: true };
       case `${PREFIX}action`:
         if (!canAct) throw Object.assign(new Error('Page actions are not loaded.'), { code: 'ACTIONS_UNAVAILABLE' });
         return ATP.actions.run(message.tool, message.args || {});
