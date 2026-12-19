@@ -251,7 +251,7 @@
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
-    return /(?:^|[\s_.-])(password|passwd|pwd|passcode|cvv|cvc|cardnumber|card-number|iban|пароль|карт[аы]|cvv)(?:$|[\s_.-])/.test(haystack);
+    return /(?:^|[\s_.-])(password|passwd|pwd|passcode|cvv|cvc|card(?:[\s_.-]*number)|iban|пароль|карт[аы])(?:$|[\s_.-])/.test(haystack);
   }
 
   function isSearchInput(element) {
