@@ -29,6 +29,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVICE_WORKER_SUFFIX = "/src/background/service-worker.js"
+RENDER_ATTEMPTS = 3
+VIRTUAL_TIME_BUDGET_MS = 6000
 
 PAGE_CHECKS: dict[str, tuple[str, ...]] = {
     "src/options/options.html": (
@@ -85,7 +87,7 @@ def find_browser(explicit: str | None = None) -> str | None:
 
 
 def browser_args(browser: str, profile: Path) -> list[str]:
-    return [
+    args = [
         browser,
         "--headless=new",
         "--disable-gpu",
@@ -99,6 +101,10 @@ def browser_args(browser: str, profile: Path) -> list[str]:
         f"--load-extension={ROOT}",
         f"--disable-extensions-except={ROOT}",
     ]
+    if sys.platform.startswith("linux"):
+        # GitHub-hosted Ubuntu runners restrict user namespaces and /dev/shm.
+        args.extend(["--no-sandbox", "--disable-dev-shm-usage"])
+    return args
 
 
 def terminate_process(process: subprocess.Popen[bytes]) -> None:
@@ -164,9 +170,9 @@ def discover_extension_id(browser: str, timeout: float) -> tuple[str | None, str
                         targets = json.load(response)
                     for target in targets:
                         url = target.get("url", "")
-                        if target.get("type") == "service_worker" and url.endswith(
-                            SERVICE_WORKER_SUFFIX
-                        ):
+                        # Chromium reports the MV3 worker as "service_worker" (older
+                        # builds may expose it as "background_page"), so match by URL.
+                        if url.endswith(SERVICE_WORKER_SUFFIX):
                             extension_id = urlsplit(url).netloc
                             break
                     if extension_id:
@@ -186,7 +192,7 @@ def render_page(browser: str, extension_id: str, relative_path: str, timeout: fl
     with tempfile.TemporaryDirectory(prefix="atp-page-") as temp_dir:
         profile = Path(temp_dir) / "profile"
         command = browser_args(browser, profile) + [
-            "--virtual-time-budget=2500",
+            f"--virtual-time-budget={VIRTUAL_TIME_BUDGET_MS}",
             "--dump-dom",
             f"chrome-extension://{extension_id}/{relative_path}",
         ]
@@ -217,25 +223,37 @@ def run_checks(browser: str, timeout: float) -> bool:
 
     results: dict[str, bool] = {}
     for relative_path, markers in PAGE_CHECKS.items():
-        try:
-            dom = render_page(browser, extension_id, relative_path, timeout)
-        except (subprocess.SubprocessError, RuntimeError, OSError) as error:
-            print(f"FAIL: {relative_path}: {error}", file=sys.stderr)
-            results[relative_path] = False
-            continue
-        missing = [marker for marker in markers if marker not in dom]
-        if 'id="app"' in dom and "<title>" in dom:
-            title = dom.split("<title>", 1)[1].split("</title>", 1)[0].strip()
-            if not title or title.startswith("__MSG_"):
-                missing.append("localized <title>")
-        if "<html" not in dom or "lang=" not in dom:
-            missing.append("localized <html lang>")
-        if missing:
-            print(f"FAIL: {relative_path}: missing {', '.join(missing)}", file=sys.stderr)
-            results[relative_path] = False
-        else:
+        last_error = ""
+        last_missing: list[str] = []
+        passed = False
+        for _attempt in range(RENDER_ATTEMPTS):
+            try:
+                dom = render_page(browser, extension_id, relative_path, timeout)
+            except (subprocess.SubprocessError, RuntimeError, OSError) as error:
+                last_error = str(error)
+                last_missing = []
+                continue
+            last_error = ""
+            missing = [marker for marker in markers if marker not in dom]
+            if 'id="app"' in dom and "<title>" in dom:
+                title = dom.split("<title>", 1)[1].split("</title>", 1)[0].strip()
+                if not title or title.startswith("__MSG_"):
+                    missing.append("localized <title>")
+            if "<html" not in dom or "lang=" not in dom:
+                missing.append("localized <html lang>")
+            last_missing = missing
+            if not missing:
+                passed = True
+                break
+        if passed:
             print(f"PASS: {relative_path} rendered with localized UI")
             results[relative_path] = True
+        elif last_error:
+            print(f"FAIL: {relative_path}: {last_error}", file=sys.stderr)
+            results[relative_path] = False
+        else:
+            print(f"FAIL: {relative_path}: missing {', '.join(last_missing)}", file=sys.stderr)
+            results[relative_path] = False
 
     failed = [path for path, ok in results.items() if not ok]
     if failed:

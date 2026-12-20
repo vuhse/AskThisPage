@@ -1,6 +1,12 @@
 /**
  * MV3 service worker: panel chat port, page-context requests, provider test,
  * omnibox, keyboard commands, context menus and pending panel intents.
+ *
+ * This file runs as a Chromium service worker OR as a Firefox event‑page
+ * background script (via `background.scripts` + `"type": "module"`).
+ * The `chrome` namespace is polyfilled in Firefox since v106, so most
+ * `chrome.*` calls work unchanged.  Where Firefox differs we use the
+ * `src/shared/browser-api.js` helpers.
  */
 
 import {
@@ -16,6 +22,7 @@ import { getSettings, normalizeSettings } from '../shared/settings.js';
 import { runAsk } from './agent.js';
 import { testProviderConnection } from './providers/index.js';
 import { getPageContext } from './tab-context.js';
+import { isFirefox, openSidePanel } from '../shared/browser-api.js';
 
 /** @type {Map<string, {port: chrome.runtime.Port, controller: AbortController, pending: Map<string, Function>, tabId: number|null, requestId: string}>} */
 const activeRequests = new Map();
@@ -136,32 +143,68 @@ function handlePortConfirm(message) {
   }
 }
 
-chrome.runtime.onConnect.addListener((port) => {
+// ---- Port listener -------------------------------------------------------
+
+function handlePortMessage(message) {
+  if (!message || typeof message !== 'object') return;
+  switch (message.type) {
+    case PORT_MESSAGES.ask:
+      // Use the shared openSidePanel helper so Firefox gets the sidebar
+      // instead of the side panel, and the intent is persisted.
+      void (async () => {
+        const tabId = message.tabId ?? null;
+        const requestId = String(message.requestId || '');
+        const intent = message.request ?? { prompt: message.prompt, mode: message.mode, history: message.history, selectionOverride: message.selectionOverride };
+        const stored = {
+          ...intent,
+          id: `intent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          ts: Date.now(),
+        };
+        try {
+          await openSidePanel({ tabId });
+          // Persist the intent so the panel can read it on start‑up.
+          try {
+            await globalThis.chrome?.storage?.session?.set({ atpPendingIntent: stored });
+          } catch (_) {
+            // ignore.
+          }
+          try {
+            await globalThis.chrome?.runtime?.sendMessage?.({
+              type: 'atp:panel:intent',
+              intent: stored,
+            });
+          } catch (_) {
+            // No panel port listening – the panel will consume the stored intent on start‑up.
+          }
+        } catch (_) {
+          // best‑effort only.
+        }
+      })();
+      break;
+    case PORT_MESSAGES.confirm:
+      handlePortConfirm(message);
+      break;
+    case PORT_MESSAGES.abort:
+      abortRequest(String(message.requestId || ''));
+      break;
+    default:
+      break;
+  }
+}
+
+function handlePortConnect(port) {
   if (port.name !== PORT_NAME) return;
   const ownedRequestIds = new Set();
 
-  port.onMessage.addListener((message) => {
-    if (!message || typeof message !== 'object') return;
-    switch (message.type) {
-      case PORT_MESSAGES.ask:
-        void handleAskMessage(port, message, ownedRequestIds);
-        break;
-      case PORT_MESSAGES.confirm:
-        handlePortConfirm(message);
-        break;
-      case PORT_MESSAGES.abort:
-        abortRequest(String(message.requestId || ''));
-        break;
-      default:
-        break;
-    }
-  });
+  port.onMessage.addListener(handlePortMessage);
 
   port.onDisconnect.addListener(() => {
     for (const requestId of ownedRequestIds) abortRequest(requestId);
     ownedRequestIds.clear();
   });
-});
+}
+
+// ---- Page context --------------------------------------------------------
 
 async function handlePageContextMessage(message) {
   const settings = await getSettings();
@@ -180,6 +223,8 @@ async function handleProviderTestMessage(message) {
   return { ok: true, result };
 }
 
+// ---- Global message listener --------------------------------------------
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message.type !== 'string') return false;
   if (message.type === RUNTIME_MESSAGES.pageGetContext) {
@@ -197,36 +242,72 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return false;
 });
 
-// --- Pending intents: commands, context menus and omnibox open the panel ----
+// --- Pending intents: commands, context menus and omnibox open the panel ---
 
-async function openPanelWithIntent(intent, { tabId = null, windowId = null } = {}) {
+/**
+ * Open the panel for a context‑menu/command/omnibox intent.
+ *
+ * The public API `openSidePanel({tabId})` must be called *before* the first
+ * await on Firefox.  This helper hides that detail: on Firefox it internally
+ * calls `sidebarAction.open()` (which must be synchronous in the gesture turn),
+ * while on Chromium it does the normal tab‑lookup + sidePanel.open().
+ *
+ * @param {{mode: string, prompt?: string, focus?: boolean, selection?: string}} intent
+ * @param {number|null} [tabId]   Chromium‑only tab identifier.
+ */
+async function openPanelForIntent(intent, tabId = null) {
+  if (isFirefox()) {
+    // Firefox path – open the sidebar synchronously before any await.
+    try {
+      await globalThis.browser?.sidebarAction.open();
+    } catch (_) {
+      // ignore – the sidebar may already be open.
+    }
+    // Persist the intent so the sidebar UI can read it on start‑up.
+    try {
+      const stored = {
+        ...intent,
+        id: `intent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ts: Date.now(),
+      };
+      await globalThis.browser?.storage?.session?.set({ atpPendingIntent: stored });
+    } catch (_) {
+      // best‑effort only.
+    }
+    return;
+  }
+
+  // Chromium path – keep the original behaviour.
+  let resolvedTabId = tabId;
+  if (resolvedTabId === null || resolvedTabId === undefined) {
+    const tabs = await globalThis.chrome?.tabs?.query?.({ active: true, lastFocusedWindow: true });
+    resolvedTabId = tabs?.[0]?.id ?? null;
+  }
+  // Persist intent for the panel port.
   const stored = {
     ...intent,
     id: `intent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     ts: Date.now(),
   };
-
-  // Start persisting and opening in the same user-gesture turn so Chrome keeps
-  // the sidePanel.open() activation while the intent is safely stored.
-  const persist = Promise.resolve(
-    chrome.storage.session.set({ [STORAGE_KEYS.pendingIntent]: stored }),
-  ).catch(() => {});
-  let openPromise = Promise.resolve();
   try {
-    if (tabId !== null && tabId !== undefined) openPromise = Promise.resolve(chrome.sidePanel.open({ tabId }));
-    else if (windowId !== null && windowId !== undefined) openPromise = Promise.resolve(chrome.sidePanel.open({ windowId }));
-  } catch {
-    // Opening may fail if the panel is already open; the broadcast still updates it.
+    await globalThis.chrome?.storage?.session?.set({ atpPendingIntent: stored });
+  } catch (_) {
+    // ignore – the panel will fall back to an empty intent.
   }
-  openPromise.catch(() => {});
-
-  await persist;
-  try {
-    await chrome.runtime.sendMessage({ type: RUNTIME_MESSAGES.panelIntent, intent: stored });
-  } catch {
-    // No open panel is listening; it will consume the stored intent on load.
+  // Forward the intent through the panel port if we have a tab.
+  if (resolvedTabId !== null) {
+    try {
+      await globalThis.chrome?.runtime?.sendMessage?.({
+        type: 'atp:panel:intent',
+        intent: stored,
+      });
+    } catch (_) {
+      // No panel port listening – the panel will consume the stored intent on start‑up.
+    }
   }
 }
+
+// ---- Context menus -------------------------------------------------------
 
 const CONTEXT_MENUS = Object.freeze({
   askSelection: 'atp-ask-selection',
@@ -281,11 +362,7 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   void (async () => {
-    let tabId = tab?.id ?? info.tab?.id ?? null;
-    if (tabId === null) {
-      const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-      tabId = tabs[0]?.id ?? null;
-    }
+    const tabId = tab?.id ?? info.tab?.id ?? null;
     let intent = null;
     if (info.menuItemId === CONTEXT_MENUS.askSelection) {
       intent = { mode: 'explainSelection', selection: info.selectionText || '', focus: false };
@@ -294,21 +371,21 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     } else if (info.menuItemId === CONTEXT_MENUS.askPage) {
       intent = { mode: QUICK_MODES.ask, focus: true };
     }
-    if (intent) await openPanelWithIntent(intent, { tabId });
+    if (intent) await openPanelForIntent(intent, tabId);
   })();
 });
 
 chrome.commands.onCommand.addListener((command) => {
   void (async () => {
-    const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    const tabId = tabs[0]?.id ?? null;
     if (command === 'open-panel') {
-      await openPanelWithIntent({ mode: QUICK_MODES.ask, focus: true }, { tabId });
+      await openPanelForIntent({ mode: QUICK_MODES.ask, focus: true });
     } else if (command === 'translate-selection') {
-      await openPanelWithIntent({ mode: QUICK_MODES.translateSelection, focus: false }, { tabId });
+      await openPanelForIntent({ mode: QUICK_MODES.translateSelection, focus: false });
     }
   })();
 });
+
+// ---- Omnibox -------------------------------------------------------------
 
 function escapeOmniboxXml(value) {
   return String(value)
@@ -320,13 +397,13 @@ function escapeOmniboxXml(value) {
 }
 
 chrome.omnibox.setDefaultSuggestion({
-  description: escapeOmniboxXml(i18nMessage('omniboxDefault', 'Ask AskThisPage about the current page…')),
+  description: escapeOmniboxXml(i18nMessage('omniboxDefault', 'AskAskThisPage about the current page…')),
 });
 
 chrome.omnibox.onInputChanged.addListener((text, suggest) => {
   const query = String(text || '').trim();
   if (!query) return;
-  const template = i18nMessage('omniboxSuggestion', 'Ask AskThisPage: %s');
+  const template = i18nMessage('omniboxSuggestion', 'AskAskThisPage: %s');
   const description = escapeOmniboxXml(template).replace('%s', `<match>${escapeOmniboxXml(query)}</match>`);
   suggest([{ content: text, description }]);
 });
@@ -334,12 +411,10 @@ chrome.omnibox.onInputChanged.addListener((text, suggest) => {
 chrome.omnibox.onInputEntered.addListener((text) => {
   const prompt = String(text || '').trim();
   if (!prompt) return;
-  void (async () => {
-    const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    const tabId = tabs[0]?.id ?? null;
-    await openPanelWithIntent({ mode: QUICK_MODES.ask, prompt, focus: false }, { tabId });
-  })();
+  void openPanelForIntent({ mode: QUICK_MODES.ask, prompt, focus: false });
 });
+
+// ---- Tabs removed --------------------------------------------------------
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   abortRequestsForTab(tabId);

@@ -22,6 +22,11 @@
       "128": "icons/icon128.png"
     }
   },
+  "sidebar_action": {
+    "default_panel": "src/panel/panel.html",
+    "default_title": "__MSG_actionTitle__",
+    "open_at_install": false
+  },
   "side_panel": {
     "default_path": "src/panel/panel.html"
   },
@@ -29,7 +34,11 @@
     "page": "src/options/options.html",
     "open_in_tab": true
   },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
   "background": {
+    "scripts": ["src/background/agent.js", "src/background/service-worker.js"],
     "service_worker": "src/background/service-worker.js",
     "type": "module"
   },
@@ -42,14 +51,10 @@
     "storage",
     "tabs"
   ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
+      "matches": ["<all_urls>"],
       "js": [
         "src/content/dom-utils.js",
         "src/content/extractor.js",
@@ -66,20 +71,26 @@
         "default": "Alt+Shift+A",
         "mac": "Command+Shift+A"
       },
-      "description": "__MSG_commandOpenPanel__"
+      "description": "__MSG_contextMenuAskPage__"
     },
     "translate-selection": {
       "suggested_key": {
         "default": "Alt+Shift+T",
         "mac": "Command+Shift+T"
       },
-      "description": "__MSG_commandTranslateSelection__"
+      "description": "__MSG_contextMenuTranslateSelection__"
     }
   },
   "omnibox": {
     "keyword": "ask"
   },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'none'"
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "askthispage@example.com",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
   }
 }
